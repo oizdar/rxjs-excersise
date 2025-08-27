@@ -1,5 +1,5 @@
 import { Component, DestroyRef, effect, OnInit, signal } from '@angular/core';
-import { interval, map } from "rxjs";
+import { interval, map, Observable } from "rxjs";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 
 @Component({
@@ -12,6 +12,21 @@ export class AppComponent implements OnInit {
   clickCount$ = toObservable(this.clickCount);
   interval$ = interval(1000);
   intervalSignal = toSignal(this.interval$, { initialValue: 0 });
+
+  customInterval$ = new Observable((subscriber) => {
+    let timesExecuted = 0;
+    const interval = setInterval(() => {
+      // subscriber.error()
+      if (timesExecuted >= 3) {
+        clearInterval(interval);
+        subscriber.complete();
+        return;
+      }
+      console.log('Emitting new value..');
+      subscriber.next({ message: 'New value'});
+      timesExecuted++;
+    }, 2000)
+  });
 
   constructor(private destroyRef: DestroyRef) {
     // effect(() => {
@@ -32,6 +47,12 @@ export class AppComponent implements OnInit {
     })
 
     this.clickCount$.subscribe(x => console.log(`Clicked button ${this.clickCount()} times.`));
+
+    this.customInterval$.subscribe({
+      next: x => console.log(x),
+      complete: () => console.log('Completed')
+      // error: () => console.log('Error')
+    });
   }
 
   onClick() {
