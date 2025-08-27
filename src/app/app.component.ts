@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, effect, OnInit, signal } from '@angular/core';
 import { interval, map } from "rxjs";
 
 @Component({
@@ -7,8 +7,12 @@ import { interval, map } from "rxjs";
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
+  clickCount = signal(0);
 
   constructor(private destroyRef: DestroyRef) {
+    effect(() => {
+      console.log(`Clicked button ${this.clickCount()} times.`);
+    });
   }
   ngOnInit(): void {
     const subscription = interval(1000)
@@ -21,5 +25,9 @@ export class AppComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
     })
+  }
+
+  onClick() {
+    this.clickCount.update(prevCount => prevCount + 1);
   }
 }
